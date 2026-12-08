@@ -208,6 +208,32 @@ class StopTimeoutTests(unittest.TestCase):
         self.assertIn("TimeoutStopSec=90\n", template)
 
 
+class ProcessTypeTests(unittest.TestCase):
+    def _process_type(self, **fields) -> str:
+        model = ConfigModel(
+            name="test",
+            version="https://github.com/mo22/control",
+            services={"demo": ServiceModel(shell="echo ok", **fields)},
+        )
+        service = Config(model, "/tmp/control.yaml").get_service("demo")
+        assert service is not None
+        backend = object.__new__(LaunchD)
+        backend._detect_path = lambda: "/usr/bin:/bin"
+        backend._get_log_files = lambda service: (Path("/tmp/stdout"), Path("/tmp/stderr"))
+        return backend._generate_plist(service)["ProcessType"]
+
+    def test_default_follows_service_type(self):
+        self.assertEqual(self._process_type(type="daemon"), "Standard")
+        self.assertEqual(self._process_type(type="periodic", interval="5m"), "Background")
+        self.assertEqual(self._process_type(type="cron", cron="0 3 * * *"), "Background")
+
+    def test_explicit_value_overrides_default(self):
+        self.assertEqual(self._process_type(type="daemon", process_type="background"), "Background")
+        self.assertEqual(
+            self._process_type(type="cron", cron="0 3 * * *", process_type="interactive"), "Interactive"
+        )
+
+
 class ExecutableArgsTests(unittest.TestCase):
     def test_explicit_symlink_path_stays_unresolved(self):
         target = shutil.which("true")

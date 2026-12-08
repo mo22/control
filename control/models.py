@@ -109,6 +109,7 @@ class ServiceModel(ExecutableModel):
     nofile: int | None = None
     syslog: str | None = None
     stop_timeout: int | None = None
+    process_type: Literal["background", "standard", "interactive"] | None = None
 
 
 class ConfigModel(BaseModel):

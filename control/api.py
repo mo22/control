@@ -160,6 +160,19 @@ class Service:
         """
         return self.model.stop_timeout if self.model.stop_timeout is not None else 30
 
+    @property
+    def process_type(self) -> str:
+        """Get the launchd scheduling class (macOS only).
+
+        Daemons default to ``standard`` (launchd's own default), scheduled jobs
+        to ``background``, which kept a service and its children on the
+        efficiency cores. ``interactive`` is opt-in: it stays responsive on a
+        saturated machine, but a runaway service then slows foreground work.
+        """
+        if self.model.process_type is not None:
+            return self.model.process_type
+        return "standard" if self.type == "daemon" else "background"
+
 
 class Config:
     """Configuration wrapper that combines model and path."""
@@ -781,7 +794,7 @@ class LaunchD(Backend):
                 {"PATH": self._detect_path(), "HOME": str(Path.home())},
                 {"PATH": DEFAULT_PATH},
             ),
-            "ProcessType": "Background",
+            "ProcessType": service.process_type.capitalize(),
             # Grace period between SIGTERM and SIGKILL on stop. launchd's own
             # default is short (5 s observed for control's jobs) — too little
             # for a daemon that does real teardown on SIGTERM. Match the

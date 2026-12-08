@@ -271,6 +271,23 @@
           ],
           "default": null,
           "title": "Stop Timeout"
+        },
+        "process_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "background",
+                "standard",
+                "interactive"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Process Type"
         }
       },
       "title": "ServiceModel",

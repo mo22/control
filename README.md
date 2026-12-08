@@ -119,6 +119,32 @@ services:
     stop_timeout: 60
 ```
 
+### Scheduling class (macOS)
+
+`process_type` sets launchd's `ProcessType` (see `launchd.plist(5)`); systemd
+ignores it. Child processes inherit the class unless they change it themselves.
+
+| `process_type` | Use for |
+|---|---|
+| `standard` (default for `daemon`) | most services |
+| `interactive` | services a person waits on directly; no resource limits, so a runaway one competes with apps |
+| `background` (default for `periodic`/`cron`) | indexers, scans, batch work; CPU, I/O and timers are throttled |
+
+Measured on an M4 Max (macOS 27): `background` ran on the efficiency cores only,
+about 4x slower in continuous work. `standard` matched `interactive` until
+terminal commands kept all 16 cores busy (even at `nice 10`); then its requests
+took about 8x as long as with `interactive`, which was unaffected.
+
+```yaml
+services:
+  web:
+    type: daemon
+    run: ./server
+    process_type: interactive
+```
+
+Changing it needs a `control install`, which restarts the service.
+
 ## Log rotation (macOS)
 
 On the systemd backend service output goes to journald, which enforces its own
