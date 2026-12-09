@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10"
 
 [[package]]
@@ -34,7 +34,7 @@ wheels = [
 
 [[package]]
 name = "control"
-version = "0.10"
+version = "0.11"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
