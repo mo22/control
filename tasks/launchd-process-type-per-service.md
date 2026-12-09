@@ -112,3 +112,17 @@ a temporary control service switched 4 -> 20 -> 31 on reinstall, child included.
 Rollout (needs Moritz's OK): merge + release; set `process_type` in the service repos (old control versions ignore the key;
 fileindex before its reinstall); `control install` per service from an interactive shell (restarts it); check `ps -o pri`
 (31/20/4); repeat the 15 min CPU sample, once on battery.
+
+## Rollout (DONE 2026-12-09, Moritz approved "rollout default")
+
+Scope: the new default only, no `interactive` opt-ins. Released v0.11 (merged branch
+`launchd-process-type`), Mac CLI reinstalled. `fileindex-mcp` got `process_type: background`
+(commit 382d0ce there). The 13 other daemons were stopped, reinstalled with their old plist PATH
+from their config dir, and started. Verified: the plist diff is only `ProcessType` Background ->
+Standard, all 13 at pri 20, old pids gone, last exit 0. fileindex.watch stays at 4 and was not
+reinstalled. Cron/periodic jobs (certbot.renew, fleet-sbom, log-rotation) stay Background
+with no reinstall needed.
+
+Left over: the whatsapp-bridge (pid started at boot, detached from file-butler's
+whatsapp-watcher) still runs at pri 4 until its next restart. Not done: the second 15 min CPU
+sample and the battery run.
