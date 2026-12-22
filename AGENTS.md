@@ -73,6 +73,7 @@ this.
 
 ## Behavior (install / runtime)
 
+- An explicit **relative** `cwd:` resolves against the shell's CWD at `control install` (`models.py:57`), and `install` unloads the old job before validating: a wrong CWD leaves the service down (recover with `launchctl load` of the old plist). Run `control install` from the repo root; fix in `tasks/relative-cwd-resolves-against-shell.md`.
 - `cwd` defaults to the **config file's directory** when omitted (api.py `_generate_plist`/systemd codegen). So `shell:` commands resolve relative paths (e.g. tcc-venv finding `./.venv`) against the repo holding `control.yaml`.
 - `shell:` runs via `/bin/sh -c` with PATH **baked from the install-time shell** (`_detect_path` = `os.environ.get("PATH")`). Bare `uvx`/`uv`/etc. resolve only if you `control install` from your interactive shell. A config change needs a **reinstall** to take effect.
 - `install`, `enable`, `start` are **separate** steps — `install` alone writes the unit/plist but does not run it. Typical deploy: `control --config control.yaml install <svc> && … enable <svc> && … start <svc>`.

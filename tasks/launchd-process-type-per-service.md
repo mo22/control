@@ -1,6 +1,6 @@
 # launchd ProcessType per service (Background starves interactive services)
 
-Status: investigated 2026-12-08, needs Moritz's OK for the rollout. Read "Investigation 2026-12-08" first; it corrects the sections above it.
+Status: rollout done 2026-12-09 (see "Rollout"); still open: the repeated 15 min CPU sample and one run on battery. Read "Investigation 2026-12-08" first; it corrects the sections above it.
 Created 2026-11-26 by an agent-setup session (lowprio / gitleaks lag investigation).
 
 ## Problem
