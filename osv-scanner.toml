@@ -1,0 +1,10 @@
+# Accepted findings for audit.sh (osv-scanner, the one blocking dependency
+# scanner). Every entry needs a reason and an expiry; past effectiveUntil the
+# finding blocks again. osv-scanner warns about entries that no longer match
+# anything ("unused ignores") -- delete those.
+# Needs osv-scanner >= 2.7.1 (older releases reject effectiveUntil, exit 2).
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# effectiveUntil = 2027-01-31
+# reason = "why it does not apply here; checked YYYY-MM-DD"

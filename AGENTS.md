@@ -131,3 +131,7 @@ this.
 - `systemd:` appends only to the generated `.service` `[Service]` section.
 - `systemd_timer:` appends only to the generated `.timer` `[Timer]` section.
 - `[Unit]` additions use separate fields: `systemd_unit:` for `.service` `[Unit]`, and `systemd_timer_unit:` for `.timer` `[Unit]`.
+
+## Security audit
+
+- `./audit.sh`: osv-scanner over every tracked lockfile and gitleaks over the history. Accept list: `osv-scanner.toml`.
