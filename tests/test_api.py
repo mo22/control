@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from control.api import Config, LaunchD, Service, SystemD
+from control.api import Config, LaunchD, Service, SystemD, parse_systemd_version
 from control.models import ConfigModel, ServiceModel
 
 
@@ -173,6 +173,35 @@ def make_service_with(**overrides) -> Service:
     service = config.get_service("demo")
     assert service is not None
     return service
+
+
+class SystemdVersionTests(unittest.TestCase):
+    def test_parses_distribution_version_strings(self):
+        for first_line, expected in [
+            ("systemd 245 (245.4-4ubuntu3.24)", 245),
+            ("systemd 255 (255.4-1ubuntu8.19)", 255),
+            ("systemd 257 (257.4-1ubuntu3)", 257),
+            ("systemd 259 (259.9-0ubuntu0.1)", 259),
+            ("systemd 256.4 (256.4-1)", 256),
+            ("systemd 258~rc1 (258~rc1-1)", 258),
+            ("systemd 237", 237),
+        ]:
+            with self.subTest(first_line=first_line):
+                output = f"{first_line}\n+PAM +AUDIT +SELINUX\n"
+                self.assertEqual(parse_systemd_version(output), expected)
+
+    def test_rejects_unexpected_output(self):
+        for output in ["", "systemd\n", "System has not been booted with systemd 257\n"]:
+            with self.subTest(output=output), self.assertRaises(ValueError):
+                parse_systemd_version(output)
+
+    def test_asks_systemctl_because_systemd_may_not_be_on_path(self):
+        with patch(
+            "control.api.subprocess.check_output",
+            return_value=b"systemd 259 (259.9-0ubuntu0.1)\n+PAM\n",
+        ) as check_output:
+            self.assertEqual(SystemD().systemd_version(), 259)
+        self.assertEqual(check_output.call_args.args[0], ["systemctl", "--version"])
 
 
 class StopTimeoutTests(unittest.TestCase):

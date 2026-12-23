@@ -347,6 +347,14 @@ def get_backend() -> Backend:
         return SystemD()
 
 
+def parse_systemd_version(output: str) -> int:
+    """Major version from `systemctl --version`, e.g. "systemd 257 (257.4-1ubuntu3)"."""
+    match = re.match(r"systemd (\d+)", output)
+    if not match:
+        raise ValueError(f"cannot parse systemd version from {output[:80]!r}")
+    return int(match.group(1))
+
+
 class SystemD(Backend):
     """SystemD backend for managing services."""
 
@@ -398,8 +406,9 @@ class SystemD(Backend):
 
     def systemd_version(self) -> int:
         """Get systemd version."""
-        tmp = subprocess.check_output(["systemd", "--version"], stdin=subprocess.DEVNULL)
-        return int(tmp.decode("utf-8").split("\n")[0].split(" ")[1])
+        # systemctl, not systemd: Ubuntu 26.04, Debian 13 and Fedora have no systemd on PATH.
+        tmp = subprocess.check_output(["systemctl", "--version"], stdin=subprocess.DEVNULL)
+        return parse_systemd_version(tmp.decode("utf-8"))
 
     def service_template(self, service: Service) -> str:
         """Generate systemd service template."""
