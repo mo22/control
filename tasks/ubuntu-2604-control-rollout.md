@@ -1,16 +1,16 @@
 # Roll out control to the Ubuntu 26.04 hosts and drop the systemd symlinks
 
 Opened: 2026-12-23
-Status: open - needs Moritz's go for the version bump and the host changes
+Status: open - 0.12 released and rolled out 2026-12-23; left: the two symlinks and kirk
 
 ## Context
 
 `SystemD.systemd_version()` ran `systemd --version`; Ubuntu 26.04, Debian 13 and
 Fedora have no `systemd` on PATH, so `control install` failed with
 `FileNotFoundError: 'systemd'`. It now asks `systemctl --version`. The fix is on
-`master`, unreleased; the installed copies are still 0.10.
+`master` and released as 0.12.
 
-## Host state (read-only check over ssh, 2026-12-23)
+## Host state before the rollout (SUPERSEDED by the next section)
 
 | Host | OS | `/usr/local/bin/systemd` symlink | installed control |
 |---|---|---|---|
@@ -27,16 +27,21 @@ with the OS upgrade, while its packages sit in `lib/python3.12` (alpha) and
 the `control` binary. Any distribution upgrade that moves `/usr/bin/python3`
 breaks the install this way; the reinstall command in `AGENTS.md` repairs it.
 
-## Steps
+## Done 2026-12-23
 
-1. Release (version bump and tag, see `AGENTS.md`).
-2. Reinstall on alpha, delta, orange, clippy (and kirk, if control is still
-   wanted there) with the system-wide command from `AGENTS.md`. This does not
-   touch running units.
-3. On orange and clippy, check that the new version works without the symlink:
-   run the installed `SystemD().systemd_version()` with a PATH that leaves out
-   `/usr/local/bin`. Then remove `/usr/local/bin/systemd`. A grep of `/etc`,
-   `/usr/local/bin` and `/usr/local/sbin` (as mmoeller, so root-only files were
-   not covered) found no other user of that path; repeat it with sudo first.
-4. Correct the "all six servers ... running 0.10" paragraph in `AGENTS.md`, and
-   add the distribution-upgrade trap there.
+Released v0.12 and reinstalled on orange (first, alone), then clippy, alpha and
+delta, pinned to the tag (`git+https://github.com/mo22/control@v0.12`). On each:
+`control --help` starts, `control status` reads every config with a unit on the
+host, `systemd_version()` returns 259 with `/usr/local/bin` left out of PATH, and
+unit files, main PIDs and restart counters are unchanged. `AGENTS.md` corrected.
+
+## Left
+
+1. Symlink `/usr/local/bin/systemd` on orange and clippy: no longer needed by
+   control, kept on Moritz's decision. Before removing it, repeat the search for
+   other users with sudo (the first grep of `/etc`, `/usr/local/bin` and
+   `/usr/local/sbin` ran as mmoeller and found none). Then update the notes that
+   describe it: `heimnetz/network-agent.md` and `straiqr/clippy/AGENTS.md`; both
+   also still name control commit `8f3602a` as the installed version.
+2. kirk: decide whether control is still wanted there. If so, install it with the
+   command from `AGENTS.md`.
