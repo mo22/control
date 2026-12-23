@@ -1,7 +1,7 @@
 # Roll out control to the Ubuntu 26.04 hosts and drop the systemd symlinks
 
 Opened: 2026-12-23
-Status: open - 0.12 released and rolled out 2026-12-23; left: the two symlinks and kirk
+Status: open - 0.12 is on all six servers; left: the two symlinks
 
 ## Context
 
@@ -35,13 +35,15 @@ delta, pinned to the tag (`git+https://github.com/mo22/control@v0.12`). On each:
 host, `systemd_version()` returns 259 with `/usr/local/bin` left out of PATH, and
 unit files, main PIDs and restart counters are unchanged. `AGENTS.md` corrected.
 
+Later the same day lemon and spock-ubuntu (24.04) were updated the same way, with
+the same checks (version 255). kirk: control is not installed there, by decision;
+its three timers (`kirk-auto-e2e-nightly`, `kirk-auto-e2e-keycloak-canary`,
+`scriba-cleanup-cleanup`) ran successfully on 2026-12-23 without it. The notes in
+`heimnetz/network-agent.md` and `straiqr/clippy/AGENTS.md` are updated.
+
 ## Left
 
-1. Symlink `/usr/local/bin/systemd` on orange and clippy: no longer needed by
-   control, kept on Moritz's decision. Before removing it, repeat the search for
-   other users with sudo (the first grep of `/etc`, `/usr/local/bin` and
-   `/usr/local/sbin` ran as mmoeller and found none). Then update the notes that
-   describe it: `heimnetz/network-agent.md` and `straiqr/clippy/AGENTS.md`; both
-   also still name control commit `8f3602a` as the installed version.
-2. kirk: decide whether control is still wanted there. If so, install it with the
-   command from `AGENTS.md`.
+Remove `/usr/local/bin/systemd` on orange and clippy, once Moritz agrees. control
+no longer needs it. A search with sudo of `/etc`, `/usr/local/bin` and
+`/usr/local/sbin` on both hosts found no other user. Then drop the mention in the
+two notes above.
